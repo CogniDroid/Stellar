@@ -1,0 +1,89 @@
+; ============================================================
+; The tie on atoms, as constellations
+; Four-Sided Calculus: First Draft, section 8.11
+; ============================================================
+;
+; Each side of a sequent is a colour. An atom p on side i is a ray
+;   (+at p i X)
+; An identity ⊢ p@i, p@(i+2) is a binary positive star, as an axiom
+; in examples/proofnets/mll.sg. A cut joins side i with side i+2:
+;   [(-at P i X) (-at P i+2 X)]
+; Run with:  sgen eval tie.sg
+
+; ------------------------------------------------------------
+; 1. Control: the bad cut of section 6.2
+; ------------------------------------------------------------
+; Two quarter links, {0, 1} and {3, 0}, joined by a cut between
+; sides 1 and 3, give a link from side 0 to side 0: ⊢ p@0, p@0.
+; Expected: [(+at p 0 X) (+at p 0 X)]
+
+(def bad62 {
+  [(+at p 0 X) (+at p 1 X)]
+  [(+at p 3 X) (+at p 0 X)]
+  [(-at P 1 X) (-at P 3 X)]
+})
+(show (exec #bad62))
+
+; ------------------------------------------------------------
+; 2. The tie and the crossing
+; ------------------------------------------------------------
+; The tie is one star per atom: ⊢ p@1, p@2.
+; Cut against the identity ⊢ p@0, p@2 (side 0 against side 2),
+; it gives the link back: the crossing applied to the identity.
+; Expected: [(+at p 2 X) (+at p 1 X)], the tie again. The cut may
+; also close on the identity alone (both its rays), which cancels it
+; and leaves the tie untouched; execution then shows that branch too.
+
+(def crossing {
+  [(+at p 0 X) (+at p 2 X)]
+  [(+at p 1 X) (+at p 2 X)]
+  [(-at P 0 X) (-at P 2 X)]
+})
+(show (exec #crossing))
+
+; ------------------------------------------------------------
+; 3. Two ties never meet
+; ------------------------------------------------------------
+; A tie has colours 1 and 2 only. A cut needs 1 against 3, or
+; 2 against 0, so between two ties no cut can close.
+; Expected: nothing fuses all the way; the cut rays stay open.
+
+(def twoties {
+  [(+at p 1 X) (+at p 2 X)]
+  [(+at p 1 X) (+at p 2 X)]
+  [(-at P 1 X) (-at P 3 X)]
+  [(-at P 2 X) (-at P 0 X)]
+})
+(show (exec #twoties))
+
+; ------------------------------------------------------------
+; 4. The danger comes only from "every formula"
+; ------------------------------------------------------------
+; Putting hp in place of p would add the star ⊢ p@2, p@3.
+; It meets the tie, colour 3 against 1, and gives ⊢ p@2, p@2,
+; which MLL does not prove (it reads ⊢ ∼p, ∼p).
+; Expected: [(+at p 2 X) (+at p 2 X)]
+
+(def schematic {
+  [(+at p 1 X) (+at p 2 X)]
+  [(+at p 2 X) (+at p 3 X)]
+  [(-at P 1 X) (-at P 3 X)]
+})
+(show (exec #schematic))
+
+; ------------------------------------------------------------
+; 5. Without that extra star, the tie is safe
+; ------------------------------------------------------------
+; The tie with identities on every side and a cut 1 against 3:
+; the cut is absorbed by the identity ⊢ p@1, p@3 and the tie
+; comes back unchanged.
+; Expected: the tie again, in every branch. In one branch the cut joins
+; the tie's side 1 with the identity's side 3 and gives [p@2, p@1];
+; in the other it closes on the identity alone and the tie is untouched.
+
+(def safe {
+  [(+at p 1 X) (+at p 2 X)]
+  [(+at p 1 X) (+at p 3 X)]
+  [(-at P 1 X) (-at P 3 X)]
+})
+(show (exec #safe))

@@ -1,0 +1,85 @@
+; ============================================================
+; The tie on atoms runs one way: a type test
+; Four-Sided Calculus: First Draft, section 8.11
+; ============================================================
+;
+; Same encoding as tie.sg: an atom p on side i is the ray
+;   (+at p i X)
+; In the translation of section 4.2, side 0 is p, side 1 is p',
+; side 2 is ~p and side 3 is ~p'.
+;
+; "p entails p'" is the sequent  |- ~p, p'  , that is sides 2 and 1.
+; "p' entails p" is the sequent  |- ~p', p  , that is sides 3 and 0.
+;
+; A sequent of two formulas is tested as their par, with the two
+; switchings of examples/proofnets/mll.sg: in each, one formula is
+; plugged into the par and the other is absorbed. A constellation
+; has the type when every switching gives ok.
+;
+; Run with:  sgen eval oneway.sg
+; Each line of output should read as the comment above it says.
+
+; ------------------------------------------------------------
+; The objects
+; ------------------------------------------------------------
+(def tie      [(+at p 1 X) (+at p 2 X)])   ; |- p@1, p@2 : the tie
+(def reverse  [(+at p 0 X) (+at p 3 X)])   ; |- p@0, p@3 : the tie backwards
+(def identity [(+at p 0 X) (+at p 2 X)])   ; |- p@0, p@2 : the identity on p
+
+; ------------------------------------------------------------
+; The tests for "p entails p'" : sides 2 and 1
+; ------------------------------------------------------------
+(def fwd_left *{
+  [(-at p 2 X) (+par X)]
+  [(-at p 1 X)]
+  [(-par X) ok]})
+(def fwd_right *{
+  [(-at p 2 X)]
+  [(-at p 1 X) (+par X)]
+  [(-par X) ok]})
+
+; ------------------------------------------------------------
+; The tests for "p' entails p" : sides 3 and 0
+; ------------------------------------------------------------
+(def back_left *{
+  [(-at p 3 X) (+par X)]
+  [(-at p 0 X)]
+  [(-par X) ok]})
+(def back_right *{
+  [(-at p 3 X)]
+  [(-at p 0 X) (+par X)]
+  [(-par X) ok]})
+
+; ------------------------------------------------------------
+; 1. The tie has the type "p entails p'"
+; ------------------------------------------------------------
+; expected: ok
+(show (exec #tie #fwd_left))
+; expected: ok
+(show (exec #tie #fwd_right))
+
+; ------------------------------------------------------------
+; 2. The tie does not have the type "p' entails p"
+; ------------------------------------------------------------
+; expected: not ok (the tie is left untouched)
+(show (exec #tie #back_left))
+; expected: not ok
+(show (exec #tie #back_right))
+
+; ------------------------------------------------------------
+; 3. Control: the reverse link has the reverse type
+; ------------------------------------------------------------
+; expected: ok
+(show (exec #reverse #back_left))
+; expected: ok
+(show (exec #reverse #back_right))
+; expected: not ok
+(show (exec #reverse #fwd_left))
+
+; ------------------------------------------------------------
+; 4. Control: the identity on p alone does not have the type
+; ------------------------------------------------------------
+; This is the sharp test of section 8.1 in stellar terms: without
+; the tie, nothing on side 1 answers the test.
+; expected: not ok (something left besides ok)
+(show (exec #identity #fwd_left))

@@ -1,0 +1,86 @@
+; ============================================================
+; Shadows both ways, as constellations
+; Four-Sided Calculus: First Draft, section 8.11
+; ============================================================
+;
+; Same encoding as tie.sg and oneway.sg: an atom on side i is the ray
+;   (+at atom i X)
+; The atom p points from the outer half to the inner one: its tie is
+;   |- p@1, p@2   (p entails p')
+; The atom q points the other way: its link is
+;   |- q@0, q@3   (q' entails q)
+;
+; Run with:  sgen eval bothways.sg
+
+(def tie_p  [(+at p 1 X) (+at p 2 X)])
+(def link_q [(+at q 0 X) (+at q 3 X)])
+
+; ------------------------------------------------------------
+; 1. The crossing for q runs inward to outward
+; ------------------------------------------------------------
+; Cut the identity |- q@1, q@3 on its side 1 against the link's side 3:
+; the link comes back, which is the crossing from side 1 to side 0.
+; expected: [(+at q 3 X) (+at q 0 X)] or the same rays in another order
+
+(show (exec {
+  #link_q
+  [(+at q 1 X) (+at q 3 X)]
+  [(-at P 1 X) (-at P 3 X)]
+}))
+
+; ------------------------------------------------------------
+; 2. Ties of different atoms never meet
+; ------------------------------------------------------------
+; A cut joins one atom with itself, so p's tie and q's link stay apart.
+; expected: each cut eats one ray and is left with an open ray
+
+(show (exec {
+  #tie_p
+  #link_q
+  [(-at P 1 X) (-at P 3 X)]
+  [(-at P 2 X) (-at P 0 X)]
+}))
+
+; ------------------------------------------------------------
+; 3. Why no atom may point both ways
+; ------------------------------------------------------------
+; Give p both its tie and the reverse link. A cut between them gives
+; an identity: p' has become another name for p, the mirror again.
+; expected: [(+at p 2 X) (+at p 0 X)], the identity on p
+(show (exec {
+  #tie_p
+  [(+at p 0 X) (+at p 3 X)]
+  [(-at P 1 X) (-at P 3 X)]
+}))
+; expected: [(+at p 1 X) (+at p 3 X)], the identity on p'
+(show (exec {
+  #tie_p
+  [(+at p 0 X) (+at p 3 X)]
+  [(-at P 2 X) (-at P 0 X)]
+}))
+
+; ------------------------------------------------------------
+; 4. Type tests: q runs one way, inward to outward
+; ------------------------------------------------------------
+; "q' entails q" is |- ~q', q : sides 3 and 0.
+; "q entails q'" is |- ~q, q' : sides 2 and 1.
+
+(def in_out_left *{
+  [(-at q 3 X) (+par X)]
+  [(-at q 0 X)]
+  [(-par X) ok]})
+(def in_out_right *{
+  [(-at q 3 X)]
+  [(-at q 0 X) (+par X)]
+  [(-par X) ok]})
+(def out_in_left *{
+  [(-at q 2 X) (+par X)]
+  [(-at q 1 X)]
+  [(-par X) ok]})
+
+; expected: ok
+(show (exec #link_q #in_out_left))
+; expected: ok
+(show (exec #link_q #in_out_right))
+; expected: not ok (the link is left untouched)
+(show (exec #link_q #out_in_left))

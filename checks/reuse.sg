@@ -1,0 +1,102 @@
+; ============================================================
+; Reuse toward neighbours, as constellations
+; Self-Duality and Half-Duality, section 6; Four-Sided Calculus, 8.7
+; ============================================================
+;
+; Same encoding as tie.sg: an atom p on side i is the ray
+;   (+at p i X)
+; In the translation of section 4.2, side 0 is p, side 1 is p',
+; side 2 is ~p and side 3 is ~p'.
+;
+; A hand that merges what it receives into its own view is a
+; renaming star, marked * so that it can be reused (a catalyst):
+;   *[(-at P 1 X) (+at P 0 X)]   the view on side 0 takes in side 1
+; The sequent it acts on is an ordinary, reactive star.
+;
+; Run with:  sgen run reuse.sg
+; Each result is a star of two rays; read its sides with the key above.
+
+(def idp  [(+at p 0 X) (+at p 2 X)])   ; |- p, ~p    (identity on p)
+(def idp2 [(+at p 1 X) (+at p 3 X)])   ; |- p', ~p'  (identity on p')
+
+; ------------------------------------------------------------
+; 1. One hand, the dual does not reuse
+; ------------------------------------------------------------
+; Side 0 takes in its neighbour, side 1. Only p' is renamed, not ~p'.
+; Expected: [(+at p 3 X) (+at p 0 X)], that is |- p, ~p',
+; which MLL does not prove.
+(show (exec *[(-at P 1 X) (+at P 0 X)] #idp2))
+
+; ------------------------------------------------------------
+; 2. One hand, and the dual's matching hand
+; ------------------------------------------------------------
+; Side 0 takes in side 1, and side 2 (its dual) takes in side 3.
+; Together this renames p' to p everywhere.
+; Expected: [(+at p 0 X) (+at p 2 X)], that is |- p, ~p, an identity.
+(show (exec *{ [(-at P 1 X) (+at P 0 X)] [(-at P 3 X) (+at P 2 X)] } #idp2))
+
+; ------------------------------------------------------------
+; 3. Both hands of one view at once
+; ------------------------------------------------------------
+; Side 0 takes in both neighbours, side 1 and side 3.
+; Expected: [(+at p 0 X) (+at p 0 X)], that is |- p, p,
+; which MLL does not prove.
+(show (exec *{ [(-at P 1 X) (+at P 0 X)] [(-at P 3 X) (+at P 0 X)] } #idp2))
+
+; ------------------------------------------------------------
+; 4. Reaching the dual
+; ------------------------------------------------------------
+; Side 0 takes in side 2, its own dual.
+; Expected: [(+at p 0 X) (+at p 0 X)], that is |- p, p.
+(show (exec *[(-at P 2 X) (+at P 0 X)] #idp))
+
+; ------------------------------------------------------------
+; 5. Holding without merging
+; ------------------------------------------------------------
+; Both hands of side 0 receive, but keep what they hold marked as held,
+; with the side it came from. Nothing is renamed into side 0.
+; Expected: [(+held p 0 1 X) (+held p 0 3 X)]: two held results,
+; no sequent of MLL at all, and nothing collapses.
+(show (exec *{ [(-at P 1 X) (+held P 0 1 X)] [(-at P 3 X) (+held P 0 3 X)] } #idp2))
+
+; ============================================================
+; One context against the other three
+; ============================================================
+; A context is two neighbouring sides: C0 = {0, 1} (the finite side),
+; C1 = {1, 2} and C3 = {3, 0} beside it, C2 = {2, 3} across.
+; A map of sides is written as one catalyst per side, from (at ...) to
+; (to ...), so that each side is moved once and maps never chain.
+
+; ------------------------------------------------------------
+; 6. Mutual: C0 takes in C1 while C2 takes in C3
+; ------------------------------------------------------------
+; Neighbouring contexts share a side, so this can only be the turn of
+; the whole ring one step back: 1 -> 0, 2 -> 1, 3 -> 2, 0 -> 3.
+; Expected: [(+to p 3 X) (+to p 1 X)]  |- ~p', p'  an identity
+;           [(+to p 0 X) (+to p 2 X)]  |- p, ~p    an identity
+(def turn *{ [(-at P 0 X) (+to P 3 X)] [(-at P 1 X) (+to P 0 X)]
+             [(-at P 2 X) (+to P 1 X)] [(-at P 3 X) (+to P 2 X)] })
+(show (exec #turn #idp))
+(show (exec #turn #idp2))
+
+; ------------------------------------------------------------
+; 7. One-sided: only C0 takes in C1, the rest stays
+; ------------------------------------------------------------
+; 0 -> 0, 1 -> 0, 2 -> 1, 3 -> 3
+; Expected: [(+to p 0 X) (+to p 1 X)]  |- p, p'    not provable in MLL
+;           [(+to p 0 X) (+to p 3 X)]  |- p, ~p'   not provable in MLL
+(def oneside *{ [(-at P 0 X) (+to P 0 X)] [(-at P 1 X) (+to P 0 X)]
+                [(-at P 2 X) (+to P 1 X)] [(-at P 3 X) (+to P 3 X)] })
+(show (exec #oneside #idp))
+(show (exec #oneside #idp2))
+
+; ------------------------------------------------------------
+; 8. Across: C0 takes in C2, its dual context
+; ------------------------------------------------------------
+; 0 -> 0, 1 -> 1, 2 -> 0, 3 -> 1
+; Expected: [(+to p 0 X) (+to p 0 X)]  |- p, p     not provable in MLL
+;           [(+to p 1 X) (+to p 1 X)]  |- p', p'   not provable in MLL
+(def across *{ [(-at P 0 X) (+to P 0 X)] [(-at P 1 X) (+to P 1 X)]
+               [(-at P 2 X) (+to P 0 X)] [(-at P 3 X) (+to P 1 X)] })
+(show (exec #across #idp))
+(show (exec #across #idp2))
