@@ -1,0 +1,61 @@
+; ============================================================
+; Two objects: A beside B
+; Self-Duality and Half-Duality, section 6
+; ============================================================
+;
+; Same encoding as reuse.sg: an object at side i is the ray (+at a i X).
+; Two objects, p and q. Sides read 0 = a, 1 = a', 2 = ~a, 3 = ~a'.
+; A link between them, |- ~p, q ("p entails q"), so they are not apart.
+;
+; Run with:  sgen run twoobjects.sg
+
+(def idp2 [(+at p 1 X) (+at p 3 X)])   ; |- p', ~p'
+(def idq2 [(+at q 1 X) (+at q 3 X)])   ; |- q', ~q'
+(def link [(+at p 2 X) (+at q 0 X)])   ; |- ~p, q
+
+; ------------------------------------------------------------
+; 9. Within A only: a hand and the dual's matching hand
+; ------------------------------------------------------------
+; p' is renamed to p, and ~p' to ~p. B and the link are not touched.
+; Expected: [(+at p 0 X) (+at p 2 X)]   |- p, ~p     identity
+;           [(+at q 1 X) (+at q 3 X)]   |- q', ~q'   unchanged
+;           [(+at p 2 X) (+at q 0 X)]   |- ~p, q     unchanged
+(def mutualA *{ [(-at p 1 X) (+at p 0 X)] [(-at p 3 X) (+at p 2 X)] })
+(show (exec #mutualA #idp2))
+(show (exec #mutualA #idq2))
+(show (exec #mutualA #link))
+
+; ------------------------------------------------------------
+; 10. Within A only, one-sided
+; ------------------------------------------------------------
+; Only p' is renamed to p. The damage stays with A.
+; Expected: [(+at p 3 X) (+at p 0 X)]   |- p, ~p'    not provable in MLL
+;           [(+at q 1 X) (+at q 3 X)]   |- q', ~q'   unchanged
+(def onesideA *[(-at p 1 X) (+at p 0 X)])
+(show (exec #onesideA #idp2))
+(show (exec #onesideA #idq2))
+
+; ------------------------------------------------------------
+; 11. A takes in B's neighbour, with the dual's matching hand
+; ------------------------------------------------------------
+; q' is renamed to p, and ~q' to ~p: B's other half becomes A.
+; Expected: [(+at p 0 X) (+at p 2 X)]   |- p, ~p     identity
+(def mutualAB *{ [(-at q 1 X) (+at p 0 X)] [(-at q 3 X) (+at p 2 X)] })
+(show (exec #mutualAB #idq2))
+
+; ------------------------------------------------------------
+; 12. A takes in B's neighbour, one-sided
+; ------------------------------------------------------------
+; Only q' is renamed to p.
+; Expected: [(+at q 3 X) (+at p 0 X)]   |- p, ~q'    not provable in MLL
+(def onesideAB *[(-at q 1 X) (+at p 0 X)])
+(show (exec #onesideAB #idq2))
+
+; ------------------------------------------------------------
+; 13. A holds what it receives from B
+; ------------------------------------------------------------
+; Both hands of A on side 0 receive B's halves and keep them as held,
+; with the object and side they came from.
+; Expected: [(+held p 0 q 1 X) (+held p 0 q 3 X)]: held, nothing merged
+(def holdAB *{ [(-at q 1 X) (+held p 0 q 1 X)] [(-at q 3 X) (+held p 0 q 3 X)] })
+(show (exec #holdAB #idq2))
