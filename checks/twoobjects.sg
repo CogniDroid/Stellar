@@ -1,6 +1,6 @@
 ; ============================================================
 ; Two objects: A beside B
-; Self-Duality and Half-Duality, section 6
+; Self-Duality and Half-Duality, section 15
 ; ============================================================
 ;
 ; Same encoding as reuse.sg: an object at side i is the ray (+at a i X).

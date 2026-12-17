@@ -1,6 +1,6 @@
 ; ============================================================
 ; Reuse toward neighbours, as constellations
-; Self-Duality and Half-Duality, section 6; Four-Sided Calculus, 8.7
+; Self-Duality and Half-Duality, section 13; Four-Sided Calculus, 8.7
 ; ============================================================
 ;
 ; Same encoding as tie.sg: an atom p on side i is the ray
