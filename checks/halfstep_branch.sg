@@ -1,0 +1,102 @@
+; ============================================================
+; A half-step that branches at a self-dual middle
+; Loose test, 22 Dec 2026 (not yet in a document)
+; ============================================================
+;
+; Formulas are terms: (t A B) is A tensor B, (p A B) is A par B,
+; (m A B) is a self-dual middle M (its negation is A' M B', order kept).
+; An atom is (at x L), L = 0, 1, 2, 3: x, x', x-dual, x'-dual.
+;
+; The half-step is the relation (+half F G): G is one half-step of F.
+; Atoms move one level on. Tensor and par both go to M; M goes to
+; tensor OR par: two rules with the same head, so execution branches.
+;
+; The search outside Stellogen found exactly this relation (and its
+; variant for cyclic order) as the only branching half-step through M
+; whose two steps always include the negation. Doing it twice should give:
+;   tensor or par:  two outcomes, the negation and the same connective
+;                   on negated atoms
+;   M:              one outcome, its negation
+;   two connectives: four outcomes
+;
+; Each query does the half-step twice: (-half F G) then (-half !G H).
+; The guard !G makes the second step wait until the first is complete.
+;
+; Run with:  sgen eval halfstep_branch.sg
+
+; ------------------------------------------------------------
+; Version 1: negation keeps order
+; ------------------------------------------------------------
+(def half_keep *{
+  [(+half (at N 0) (at N 1))]
+  [(+half (at N 1) (at N 2))]
+  [(+half (at N 2) (at N 3))]
+  [(+half (at N 3) (at N 0))]
+  [(-half !A A2) (-half !B B2) (+half (t A B) (m A2 B2))]
+  [(-half !A A2) (-half !B B2) (+half (p A B) (m A2 B2))]
+  [(-half !A A2) (-half !B B2) (+half (m A B) (t A2 B2))]
+  [(-half !A A2) (-half !B B2) (+half (m A B) (p A2 B2))]})
+
+; 1a. x tensor y
+; expected two results:
+;   (out (p (at x 2) (at y 2)))   the negation
+;   (out (t (at x 2) (at y 2)))   same connective, atoms negated
+(show (exec #half_keep [(-half (t (at x 0) (at y 0)) G) (-half !G H) (out H)]))
+
+; 1b. x par y
+; expected two results:
+;   (out (t (at x 2) (at y 2)))   the negation
+;   (out (p (at x 2) (at y 2)))   same connective, atoms negated
+(show (exec #half_keep [(-half (p (at x 0) (at y 0)) G) (-half !G H) (out H)]))
+
+; 1c. x M y
+; expected one result:
+;   (out (m (at x 2) (at y 2)))   the negation, and nothing else
+(show (exec #half_keep [(-half (m (at x 0) (at y 0)) G) (-half !G H) (out H)]))
+
+; 1d. (x tensor y) par z
+; expected four results:
+;   (out (t (p (at x 2) (at y 2)) (at z 2)))   the negation
+;   (out (p (p (at x 2) (at y 2)) (at z 2)))
+;   (out (p (t (at x 2) (at y 2)) (at z 2)))
+;   (out (t (t (at x 2) (at y 2)) (at z 2)))
+(show (exec #half_keep [(-half (p (t (at x 0) (at y 0)) (at z 0)) G) (-half !G H) (out H)]))
+
+; 1e. (x M y) tensor z
+; expected two results:
+;   (out (p (m (at x 2) (at y 2)) (at z 2)))   the negation
+;   (out (t (m (at x 2) (at y 2)) (at z 2)))
+(show (exec #half_keep [(-half (t (m (at x 0) (at y 0)) (at z 0)) G) (-half !G H) (out H)]))
+
+; ------------------------------------------------------------
+; Version 2: negation reverses order (as in cyclic logic)
+; par goes to M with its parts swapped; M goes to par with its parts swapped
+; ------------------------------------------------------------
+(def half_cyc *{
+  [(+half (at N 0) (at N 1))]
+  [(+half (at N 1) (at N 2))]
+  [(+half (at N 2) (at N 3))]
+  [(+half (at N 3) (at N 0))]
+  [(-half !A A2) (-half !B B2) (+half (t A B) (m A2 B2))]
+  [(-half !A A2) (-half !B B2) (+half (p A B) (m B2 A2))]
+  [(-half !A A2) (-half !B B2) (+half (m A B) (t A2 B2))]
+  [(-half !A A2) (-half !B B2) (+half (m A B) (p B2 A2))]})
+
+; 2a. x tensor y
+; expected two results:
+;   (out (p (at y 2) (at x 2)))   the negation, order reversed
+;   (out (t (at x 2) (at y 2)))   same connective, atoms negated, order kept
+(show (exec #half_cyc [(-half (t (at x 0) (at y 0)) G) (-half !G H) (out H)]))
+
+; 2b. x M y
+; expected one result:
+;   (out (m (at x 2) (at y 2)))
+(show (exec #half_cyc [(-half (m (at x 0) (at y 0)) G) (-half !G H) (out H)]))
+
+; 2c. (x tensor y) par z
+; expected four results:
+;   (out (t (at z 2) (p (at y 2) (at x 2))))   the negation
+;   (out (p (p (at y 2) (at x 2)) (at z 2)))
+;   (out (p (t (at x 2) (at y 2)) (at z 2)))
+;   (out (t (at z 2) (t (at x 2) (at y 2))))
+(show (exec #half_cyc [(-half (p (t (at x 0) (at y 0)) (at z 0)) G) (-half !G H) (out H)]))
