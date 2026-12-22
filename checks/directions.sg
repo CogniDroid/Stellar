@@ -1,0 +1,95 @@
+; ============================================================
+; Which way each tie moves proofs round the ring
+; Four-Sided Calculus: First Draft, section 8.11,
+; "Which way each tie moves proofs round the ring" (22 Dec 2026)
+; ============================================================
+;
+; Same encoding as tie.sg, oneway.sg and bothways.sg: an atom on side i
+; is the ray (+at atom i X). A cut joins side i with side i+2:
+;   [(-at P i X) (-at P i+2 X)]
+; A proof that ends in the atom on side i, with the rest of its sequent
+; marked by a neutral ray (from i), is the star
+;   [(+at atom i X) (from i)]
+; After the cut, the proof should end on another side; where it lands
+; is read off the remaining positive ray next to (from i).
+;
+; The tie for p:          |- p@1, p@2   (p entails p')
+; The reverse link for q: |- q@0, q@3   (q' entails q)
+;
+; Claim: one link moves proofs on both pairs of sides, in opposite
+; directions round the ring.
+;   tie for p:     side 0 -> side 1  and  side 3 -> side 2
+;   reverse for q: side 1 -> side 0  and  side 2 -> side 3
+; From the other two sides each link moves nothing: the cut keeps
+; an open negative ray.
+;
+; Run with:  sgen eval directions.sg
+
+(def tie_p  [(+at p 1 X) (+at p 2 X)])
+(def link_q [(+at q 0 X) (+at q 3 X)])
+
+; ------------------------------------------------------------
+; 1. The tie for p, a proof on each of the four sides
+; ------------------------------------------------------------
+; expected: [(from 0) (+at p 1 X)]       side 0 -> side 1
+(show (exec { #tie_p [(+at p 0 X) (from 0)] [(-at P 0 X) (-at P 2 X)] }))
+; expected: [(from 3) (+at p 2 X)]       side 3 -> side 2
+(show (exec { #tie_p [(+at p 3 X) (from 3)] [(-at P 3 X) (-at P 1 X)] }))
+; expected: no landing; an open (-at p 3 X) is left   (side 1: nothing)
+(show (exec { #tie_p [(+at p 1 X) (from 1)] [(-at P 1 X) (-at P 3 X)] }))
+; expected: no landing; an open (-at p 0 X) is left   (side 2: nothing)
+(show (exec { #tie_p [(+at p 2 X) (from 2)] [(-at P 2 X) (-at P 0 X)] }))
+
+; ------------------------------------------------------------
+; 2. The reverse link for q, a proof on each of the four sides
+; ------------------------------------------------------------
+; expected: [(from 1) (+at q 0 X)]       side 1 -> side 0
+(show (exec { #link_q [(+at q 1 X) (from 1)] [(-at P 1 X) (-at P 3 X)] }))
+; expected: [(from 2) (+at q 3 X)]       side 2 -> side 3
+(show (exec { #link_q [(+at q 2 X) (from 2)] [(-at P 2 X) (-at P 0 X)] }))
+; expected: no landing; an open (-at q 2 X) is left   (side 0: nothing)
+(show (exec { #link_q [(+at q 0 X) (from 0)] [(-at P 0 X) (-at P 2 X)] }))
+; expected: no landing; an open (-at q 1 X) is left   (side 3: nothing)
+(show (exec { #link_q [(+at q 3 X) (from 3)] [(-at P 3 X) (-at P 1 X)] }))
+
+; ------------------------------------------------------------
+; 3. Both links for one atom: a round trip, the mirror
+; ------------------------------------------------------------
+; Side 0 -> side 1 by the tie, then side 1 -> side 0 by the reverse link.
+; expected among the results: [(from 0) (+at p 0 X)], back where it began
+(show (exec {
+  #tie_p
+  [(+at p 0 X) (+at p 3 X)]
+  [(+at p 0 X) (from 0)]
+  [(-at P 0 X) (-at P 2 X)]
+  [(-at P 1 X) (-at P 3 X)]
+}))
+; Side 3 -> side 2 by the tie, then side 2 -> side 3 by the reverse link.
+; expected among the results: [(from 3) (+at p 3 X)]
+(show (exec {
+  #tie_p
+  [(+at p 0 X) (+at p 3 X)]
+  [(+at p 3 X) (from 3)]
+  [(-at P 3 X) (-at P 1 X)]
+  [(-at P 2 X) (-at P 0 X)]
+}))
+
+; ------------------------------------------------------------
+; 4. Two atoms, one link each: what reaches side 3
+; ------------------------------------------------------------
+; p has the tie, q the reverse link, and each has a proof on side 2.
+; Only q's proof moves to side 3; p's moves nowhere (the tie has no side 0).
+; expected: [(from q2) (+at q 3 X)] and an open ray left for p
+(show (exec {
+  #tie_p
+  #link_q
+  [(+at p 2 X) (from p2)]
+  [(+at q 2 X) (from q2)]
+  [(-at p 2 X) (-at p 0 X)]
+  [(-at q 2 X) (-at q 0 X)]
+}))
+; Note (22 Dec): a first version wrote these cuts with variables,
+; (-at P ...) and (-at Q ...). Both cuts then joined the tie's ray on
+; side 2, Stellogen made one copy of the tie per partner, and neither
+; proof moved. A cut joins two particular occurrences, so each cut
+; here names its atom.
