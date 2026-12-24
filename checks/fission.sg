@@ -1,0 +1,96 @@
+; ============================================================
+; Fission: a cell, an environment, and food that runs out
+; Check, 24 Dec 2026 (not yet in a document)
+; ============================================================
+;
+; A cell is a ray (+cell F N): F is its form, N its generation.
+; The environment is a constellation of food portions. Each portion
+; is itself a small fission job, used once (reactive):
+;
+;   [(-cell F k) (+cell F k+1) (daughter (of F k))]
+;
+; It takes in a cell of generation k and gives back two:
+;   (+cell F k+1)    the cell that goes on, and can divide again;
+;   (daughter (of F k)) a copy that stays (neutral: it reacts no more).
+;
+; What to watch:
+;   - the MATTER is linear: each portion is used once, nothing else
+;     is made, and division stops when the portions run out;
+;   - the FORM is copied: F appears twice in each portion's output.
+;     That is the only copying, and it is unification's own
+;     (a substitution F := a fills every place F occurs);
+;   - each daughter carries its portion k: the same form, its own
+;     occasion ("nearly identical").
+;
+; (of F k) pairs the form with its portion: a term cannot start
+; with a variable, so (F k) is not allowed.
+;
+; The generation number fixes the order in which portions are used,
+; so the result is deterministic. Test 5 drops it.
+;
+; Run with:  sgen eval fission.sg
+
+; Food portions for generations 0, 1 and 2
+(def food0 [(-cell F 0)         (+cell F (s 0))         (daughter (of F 0))])
+(def food1 [(-cell F (s 0))     (+cell F (s (s 0)))     (daughter (of F (s 0)))])
+(def food2 [(-cell F (s (s 0))) (+cell F (s (s (s 0)))) (daughter (of F (s (s 0))))])
+
+; 1. One cell, three portions: three divisions, then it stops.
+;    Expected: one star (the lineage stays connected) holding
+;    (+cell a (s (s (s 0)))) and three daughters
+;    (daughter (of a 0)), (daughter (of a (s 0))), (daughter (of a (s (s 0))))
+(def three (exec (+cell a 0) { #food0 #food1 #food2 }))
+(show #three)
+
+; 2. Control: no food. Expected: the cell unchanged, (+cell a 0)
+(def none (exec (+cell a 0) {}))
+(show #none)
+
+; 3. A gap in the food: portions 0 and 2 only.
+;    Expected: one division, then it stops at generation 1, and
+;    portion 2 is left over untouched:
+;    [(+cell a (s 0)) (daughter (of a 0))] and the food2 star
+(def gap (exec (+cell a 0) { #food0 #food2 }))
+(show #gap)
+
+; 4. A different form, same food: only the form changes.
+;    Expected: as in 1 with a replaced by (f b)
+(def other (exec (+cell (f b) 0) { #food0 #food1 #food2 }))
+(show #other)
+
+; 5. Exploratory (not worked out by hand): three identical portions
+;    with no generation number. The cell's ray can meet all three
+;    at once, so Stellogen branches. This shows how it treats
+;    competition for food. Note: without the generation number,
+;    a portion's own two cell rays are dual and unify, so a portion
+;    can also cancel itself (an internal cut) and leave only
+;    (daughter F). That is one reason the numbered version is used.
+;    (In 1, the numbered portions can also fuse with each other
+;    before the cell arrives; the end result should be the same.)
+(def plain [(-cell F) (+cell F) (daughter F)])
+(def compete (exec (+cell a) { #plain #plain #plain }))
+(show #compete)
+
+; ============================================================
+; Results (sgen eval, run 24 Dec 2026)
+; ============================================================
+; 1. [(+cell a (s (s (s 0)))) (daughter (of a (s (s 0))))
+;     (daughter (of a (s 0))) (daughter (of a 0))]          as expected
+; 2. (+cell a 0)                                             as expected
+; 3. { [(-cell F (s (s 0))) (+cell F (s (s (s 0))))
+;       (daughter (of F (s (s 0))))]
+;      [(+cell a (s 0)) (daughter (of a 0))] }               as expected
+; 4. [(+cell (f b) (s (s (s 0)))) (daughter (of (f b) (s (s 0))))
+;     (daughter (of (f b) (s 0))) (daughter (of (f b) 0))]   as expected
+; 5. { [(+cell a)] [(daughter F)] [(daughter F)] [(daughter F)] }
+;    Each portion cancelled itself (its own two cell rays are dual
+;    and unify: an internal cut). Three daughters with no form are
+;    left, and the cell is untouched: it starves.
+;    Reading: without a before and after (the generation number),
+;    the environment consumes itself before the cell can use it.
+;
+; Caution: result 5 depends on Stellogen letting a star cut against
+; itself, which its rules allow ("cancels dual rays inside one
+; star"). Eng's execution builds diagrams differently, so this is a
+; finding about Stellogen's semantics, not yet about stellar
+; resolution in general.
