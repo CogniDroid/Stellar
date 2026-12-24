@@ -1,0 +1,69 @@
+; ============================================================
+; A half-step carried by two colour names
+; Check, 24 Dec 2026 (Self-Duality and Half-Duality, section 9,
+; "A half carried by two colour names")
+; ============================================================
+;
+; Two colour names, p and q, each with + and -, go round a ring:
+;   +p -> +q -> -p -> -q -> +p      (one step = h)
+; Two steps is negation: the sign of the name flips.
+; Stellogen's own rule (same name, opposite sign) connects rays
+; two steps apart on this ring, and never rays one step apart.
+;
+; A fax moves a ray from one place to another. The first argument
+; is the place (a, b, c), the second the content.
+; Each fax below is ONE star used one way, as in TS.
+; (A fax with stars for all four signs, used as a catalyst, sends
+; the ray back where it came from and loops; it is left out.)
+;
+; Run with:  sgen eval colour_half.sg
+
+; h from a to b, for +p:   +p -> +q
+(def h1 [(-p a X) (+q b X)])
+; h from b to c, for +q:   +q -> -p
+(def h2 [(-q b X) (-p c X)])
+; negation from a to c, for +p:   +p -> -p
+(def n  [(-p a X) (-p c X)])
+; wrong variant: from b to c, +q -> -q (the cycle +p -> +q -> -q -> -p)
+(def g2 [(-q b X) (-q c X)])
+
+; 1. One half-step: expected (+q b t)
+(def one (exec (+p a t) *#h1))
+(show #one)
+(== #one (+q b t))
+
+; 2. Two half-steps: expected (-p c t)
+(def two (exec #one *#h2))
+(show #two)
+(== #two (-p c t))
+
+; 3. Negation fax directly: expected (-p c t), the same as 2
+(def neg (exec (+p a t) *#n))
+(show #neg)
+(== #two #neg)
+
+; 4. The two halves cut together into one star: expected
+;    [(-p a X) (-p c X)], the negation fax (variables print renamed)
+(def composed (exec #h1 *#h2))
+(show #composed)
+; used on the input: expected (-p c t)
+(def via_composed (exec (+p a t) #composed))
+(show #via_composed)
+(== #via_composed (-p c t))
+
+; 5. Inner colours pass through unchanged: expected (-p c (f (+r t)))
+;    (the fax relabels only the outer colour)
+(def inner (exec (exec (+p a (f (+r t))) *#h1) *#h2))
+(show #inner)
+(== #inner (-p c (f (+r t))))
+
+; 6. Wrong variant: expected (-q c t), NOT the negation (-p c t)
+(def wrong (exec #one *#g2))
+(show #wrong)
+(== #wrong (-q c t))
+
+; 7. A quarter-step never meets: -q catches only +q, never +p.
+;    Expected: nothing fuses, both stay as they are:
+;    (+p a t) and [(-q a X) (+p b X)]
+(def quarter (exec (+p a t) [(-q a X) (+p b X)]))
+(show #quarter)
