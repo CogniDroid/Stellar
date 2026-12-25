@@ -89,8 +89,15 @@
 ;    Reading: without a before and after (the generation number),
 ;    the environment consumes itself before the cell can use it.
 ;
-; Caution: result 5 depends on Stellogen letting a star cut against
-; itself, which its rules allow ("cancels dual rays inside one
-; star"). Eng's execution builds diagrams differently, so this is a
-; finding about Stellogen's semantics, not yet about stellar
-; resolution in general.
+; Caution (24 Dec), checked 25 Dec against Eng's definition of
+; execution (stars reusable, a star may connect to itself, only
+; saturated correct diagrams count; every diagram up to six stars,
+; computed outside Stellogen):
+;  - results 1 to 4 are the same under Eng's definition;
+;  - the self-cancelling of 5 holds there too, and is stronger:
+;    portions also close into rings of every size, each leaving as
+;    many formless daughters, so the result never ends; and the cell
+;    disappears altogether (no finished diagram contains it);
+;  - "the food runs out" does NOT hold there: stars are reusable, so
+;    two cells sharing one portion both divide. Food running out is
+;    a feature of Stellogen's use-once (reactive) stars.
