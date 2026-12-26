@@ -1,0 +1,27 @@
+; Does star order change the result when a ray has two possible partners?
+; Three stars: an identity on sides 0 and 2, a link on sides 1 and 2,
+; and a cut joining side 0 with side 2. The cut's side-2 ray can meet
+; either the identity's side-2 ray or the link's side-2 ray (competition).
+; Two maximal diagrams exist, each reactive star used once:
+;   (a) the cut closes on the identity alone: an empty star, dropped;
+;   (b) the cut joins the identity on side 0 and the link on side 2:
+;       result [(+a 2 X) (+a 1 X)] in some order.
+; If exec lists every maximal diagram, every line should show (b).
+(show (exec { [(+a 0 X) (+a 2 X)] [(+a 1 X) (+a 2 X)] [(-a 0 X) (-a 2 X)] }))
+(show (exec { [(+a 1 X) (+a 2 X)] [(+a 0 X) (+a 2 X)] [(-a 0 X) (-a 2 X)] }))
+(show (exec { [(-a 0 X) (-a 2 X)] [(+a 0 X) (+a 2 X)] [(+a 1 X) (+a 2 X)] }))
+(show (exec { [(+a 0 X) (+a 2 X)] [(-a 0 X) (-a 2 X)] [(+a 1 X) (+a 2 X)] }))
+;
+; Results, 26 Dec 2026, diagram-based Stellogen (upstream 24 Dec 2026):
+;   {}
+;   [(+a 1 X) (+a 2 X)]
+;   [(+a 2 X) (+a 1 X)]
+;   {}
+; Diagram (b) appears only when the link star or the cut comes before
+; the identity. This matches a reading of the new exec: diagrams are
+; grown from each reactive star in turn, a diagram is listed under its
+; first star, and only the links of the first linkable ray are explored.
+; When the identity is the root, its free side-2 ray comes first and its
+; only partner is the cut's contested side-2 ray, so (b) is never reached.
+; Stellogen is experimental (its own description): a result about the
+; current version, not a settled fact.
