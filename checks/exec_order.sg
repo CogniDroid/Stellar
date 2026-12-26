@@ -1,0 +1,13 @@
+; Does the result of exec depend on the order of the stars?
+; One provider, two takers. Under the diagram-based exec (Stellogen, 24 Dec 2026)
+; each maximal diagram gives one result star, whichever star it is grown from,
+; so all three lines should print the same set: one star with a, one with b.
+; Under the older exec the result could depend on which taker came first.
+(show (exec { [(+give)] [(-give) a] [(-give) b] }))
+(show (exec { [(-give) a] [(+give)] [(-give) b] }))
+(show (exec { [(-give) a] [(-give) b] [(+give)] }))
+;
+; Results, 26 Dec 2026:
+;  new (upstream 24 Dec 2026): { [a] [b] } three times   as expected
+;  old (Aug 2026): { [a] [b] }, then { [-give b] [a] } twice:
+;  the old result depended on the order of the stars.

@@ -84,3 +84,8 @@
 (show (exec #link_q #in_out_right))
 ; expected: not ok (the link is left untouched)
 (show (exec #link_q #out_in_left))
+
+; Rerun 26 Dec 2026 with the diagram-based Stellogen (upstream 24 Dec
+; 2026): same verdicts. Case 2 now prints one star per atom,
+; { [(-at p 3 X) (-at p 0 X)] [(-at q 2 X) (-at q 1 X)] }: each diagram
+; uses both cuts on one atom; p and q still never meet.

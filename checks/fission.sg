@@ -101,3 +101,16 @@
 ;  - "the food runs out" does NOT hold there: stars are reusable, so
 ;    two cells sharing one portion both divide. Food running out is
 ;    a feature of Stellogen's use-once (reactive) stars.
+;
+; Rerun 26 Dec 2026 with the diagram-based Stellogen (exec as the
+; maximal diagrams, each reactive star at most once per diagram;
+; upstream 24 Dec 2026), beside the old binary:
+;  - results 1 to 4: same verdicts (rays printed in another order);
+;  - result 5 changes: the cell is fed. It takes in all three portions,
+;    once for each of the six orders, each giving
+;      [(daughter a) (daughter a) (+cell a) (daughter a)]
+;    and beside these the portions close among themselves, alone or in
+;    rings of two or three, leaving 1, 2 or 3 formless (daughter F).
+;    So "the cell starves" held only for the old exec, which settled the
+;    competition for the portions' rays one way. The self-consuming
+;    environment holds in all three executions (old, new, Eng).

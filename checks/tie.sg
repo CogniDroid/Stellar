@@ -87,3 +87,21 @@
   [(-at P 1 X) (-at P 3 X)]
 })
 (show (exec #safe))
+
+; ============================================================
+; Results, rerun 26 Dec 2026: old binary (Aug 2026) and the
+; diagram-based Stellogen (upstream 24 Dec 2026)
+; ============================================================
+; 1. both: [(+at p 0 X) (+at p 0 X)]                    as expected
+; 2. old: [(+at p 1 X) (+at p 2 X)], the tie            as expected
+;    new: {}   The cut closes on the identity alone; the diagram in which
+;    the cut's side-2 ray meets the tie is not reached. The new exec links
+;    the first linkable ray in every way; after the cut joins the identity
+;    on side 0, the identity's own side-2 ray comes first and its only
+;    partner is the cut's side-2 ray, so they close. The cut's ray could
+;    meet either (competition), and the order of rays settles it.
+; 3. old: { [(+at p 2 X) (-at p 3 X)] [(+at p 1 X) (-at p 0 X)] }
+;    new: { [(-at p 3 X) (-at p 0 X)] [(-at p 3 X) (-at p 0 X)] }
+;    both: no cut closes against two ties; cut rays stay open   as expected
+; 4. both: [(+at p 2 X) (+at p 2 X)]                    as expected
+; 5. both: the tie again                                  as expected

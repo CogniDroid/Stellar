@@ -93,3 +93,8 @@
 ; side 2, Stellogen made one copy of the tie per partner, and neither
 ; proof moved. A cut joins two particular occurrences, so each cut
 ; here names its atom.
+
+; Rerun 26 Dec 2026 with the diagram-based Stellogen (upstream 24 Dec
+; 2026): same verdicts. Where nothing lands, the new version prints one
+; star per diagram, e.g. { [(+at p 2 X) (-at p 3 X)] [(from 1) (-at p 3 X)] }:
+; the open (-at p 3 X) is left in each, and no (from ...) reaches a side.
